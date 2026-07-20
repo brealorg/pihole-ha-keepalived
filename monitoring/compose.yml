@@ -1,0 +1,37 @@
+name: dns-monitoring
+
+services:
+  blackbox:
+    image: prom/blackbox-exporter:v0.28.0
+    container_name: dns-blackbox
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - --config.file=/config/blackbox.yml
+      - --web.listen-address=127.0.0.1:9115
+    volumes:
+      - ./blackbox.yml:/config/blackbox.yml:ro
+    security_opt:
+      - no-new-privileges:true
+
+  prometheus:
+    image: prom/prometheus:v3.13.1
+    container_name: dns-prometheus
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus-data:/prometheus
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - blackbox
+
+volumes:
+  prometheus-data:

@@ -1,0 +1,72 @@
+groups:
+  - name: dns-ha
+    rules:
+      - alert: DnsMonitoringExporterDown
+        expr: up{job="blackbox"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: DNS blackbox-exporter på NAS er utilgjengelig
+
+      - alert: DnsResolutionProbeFailed
+        expr: probe_success{job=~"dns-resolve-.+"} == 0
+        for: 4m
+        labels:
+          severity: critical
+        annotations:
+          summary: DNS-oppslag feiler mot {{ $labels.node }}
+          description: "{{ $labels.family }} via {{ $labels.instance }} feiler"
+
+      - alert: BothDnsServersUnavailableIPv4
+        expr: sum(probe_success{job="dns-resolve-udp",family="ipv4"}) < 1
+        for: 4m
+        labels:
+          severity: critical
+        annotations:
+          summary: Begge Pi-hole-serverne er utilgjengelige over IPv4
+
+      - alert: DnsFilteringProbeFailed
+        expr: probe_success{job="dns-block"} == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Pi-hole-filtrering feiler mot {{ $labels.node }}
+          description: doubleclick.net returnerte ikke 0.0.0.0
+
+      - alert: DnssecValidationProbeFailed
+        expr: probe_success{job="dns-dnssec-bogus"} == 0
+        for: 20m
+        labels:
+          severity: warning
+        annotations:
+          summary: DNSSEC-test feiler mot {{ $labels.node }}
+          description: dnssec-failed.org returnerte ikke forventet SERVFAIL
+
+      - alert: DnsVipResolutionProbeFailed
+        expr: probe_success{job=~"dns-vip-resolve-.+"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: DNS-oppslag via HA-VIP feiler
+          description: "{{ $labels.family }} via {{ $labels.instance }} feiler"
+
+      - alert: DnsVipFilteringProbeFailed
+        expr: probe_success{job="dns-vip-block"} == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Pi-hole-filtrering via HA-VIP feiler
+          description: "{{ $labels.family }} returnerte ikke blokkert svar"
+
+      - alert: DnsVipDnssecValidationProbeFailed
+        expr: probe_success{job="dns-vip-dnssec-bogus"} == 0
+        for: 20m
+        labels:
+          severity: warning
+        annotations:
+          summary: DNSSEC-test via HA-VIP feiler
+          description: dnssec-failed.org returnerte ikke forventet SERVFAIL

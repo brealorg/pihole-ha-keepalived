@@ -1,0 +1,9 @@
+.git
+.github
+**/.env
+**/secrets
+**/etc-pihole
+**/data
+*.log
+*.tar*
+*.zip

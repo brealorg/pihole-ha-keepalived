@@ -1,0 +1,83 @@
+modules:
+  dns_external_udp_v4:
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      transport_protocol: udp
+      query_name: iana.org
+      query_type: A
+      valid_rcodes: [NOERROR]
+
+  dns_external_udp_v6:
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip6
+      ip_protocol_fallback: false
+      transport_protocol: udp
+      query_name: iana.org
+      query_type: A
+      valid_rcodes: [NOERROR]
+
+  dns_external_tcp_v4:
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      transport_protocol: tcp
+      query_name: iana.org
+      query_type: A
+      valid_rcodes: [NOERROR]
+
+  dns_external_tcp_v6:
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip6
+      ip_protocol_fallback: false
+      transport_protocol: tcp
+      query_name: iana.org
+      query_type: A
+      valid_rcodes: [NOERROR]
+
+  dns_block_udp_v4:
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      transport_protocol: udp
+      query_name: doubleclick.net
+      query_type: A
+      valid_rcodes: [NOERROR]
+      validate_answer_rrs:
+        fail_if_none_matches_regexp:
+          - '0\.0\.0\.0'
+
+  dns_block_udp_v6:
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip6
+      ip_protocol_fallback: false
+      transport_protocol: udp
+      query_name: doubleclick.net
+      query_type: A
+      valid_rcodes: [NOERROR]
+      validate_answer_rrs:
+        fail_if_none_matches_regexp:
+          - '0\.0\.0\.0'
+
+  dns_dnssec_bogus_udp_v4:
+    prober: dns
+    timeout: 8s
+    dns:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      transport_protocol: udp
+      query_name: dnssec-failed.org
+      query_type: A
+      valid_rcodes: [SERVFAIL]

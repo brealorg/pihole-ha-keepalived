@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+/usr/bin/systemctl is-active --quiet pihole-FTL
+/usr/bin/systemctl is-active --quiet unbound
+
+test "$(/usr/bin/ss -H -lnt 'sport = :53' | /usr/bin/wc -l)" -ge 2
+test "$(/usr/bin/ss -H -lnu 'sport = :53' | /usr/bin/wc -l)" -ge 2
+
+test "$(/usr/bin/ss -H -lnt 'sport = :5335' | /usr/bin/wc -l)" -ge 1
+test "$(/usr/bin/ss -H -lnu 'sport = :5335' | /usr/bin/wc -l)" -ge 1

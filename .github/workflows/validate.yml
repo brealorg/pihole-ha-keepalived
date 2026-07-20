@@ -1,0 +1,44 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run repository checks
+        run: ./tools/validate.sh
+
+      - name: Validate Compose files
+        env:
+          PIHOLE_WEB_PASSWORD: validation-placeholder-only
+        run: |
+          docker compose -f secondary/compose.yml config --quiet
+          docker compose -f monitoring/compose.yml config --quiet
+          docker compose -f sync/compose.yml config --quiet
+
+      - name: Validate Prometheus config and rules
+        run: |
+          docker run --rm \
+            --entrypoint=/bin/promtool \
+            -v "$PWD/monitoring:/etc/prometheus:ro" \
+            prom/prometheus:v3.13.1 \
+            check config /etc/prometheus/prometheus.yml
+
+      - name: Validate Blackbox Exporter config
+        run: |
+          docker run --rm \
+            -v "$PWD/monitoring/blackbox.yml:/config/blackbox.yml:ro" \
+            prom/blackbox-exporter:v0.28.0 \
+            --config.file=/config/blackbox.yml \
+            --config.check

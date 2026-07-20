@@ -1,0 +1,28 @@
+# Local environment and credentials
+**/.env
+!**/.env.example
+**/secrets/
+
+# Pi-hole runtime state
+**/etc-pihole/
+**/etc-dnsmasq.d/
+
+# Monitoring runtime state
+**/prometheus-data/
+**/data/
+
+# Keys, certificates, logs, and archives
+*.key
+*.pem
+*.crt
+*.p12
+*.log
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# Editor and operating-system files
+.DS_Store
+*.swp
+*~

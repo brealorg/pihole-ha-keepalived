@@ -1,0 +1,59 @@
+services:
+  pihole:
+    image: pihole/pihole:2026.07.2
+    container_name: pihole
+    hostname: pihole
+    restart: unless-stopped
+
+    depends_on:
+      - unbound
+
+    ports:
+      # IPv4 DNS
+      - "0.0.0.0:53:53/tcp"
+      - "0.0.0.0:53:53/udp"
+
+      # IPv6 DNS
+      - "[::]:53:53/tcp"
+      - "[::]:53:53/udp"
+
+      # Web UI
+      - "0.0.0.0:80:80/tcp"
+      - "[::]:80:80/tcp"
+
+    environment:
+      TZ: "${TZ:-Etc/UTC}"
+
+      # Pi-hole v6 web password
+      FTLCONF_webserver_api_password: "${PIHOLE_WEB_PASSWORD:?set in .env}"
+
+      # Pi-hole -> Unbound internt i Docker
+      FTLCONF_dns_upstreams: "unbound#53"
+
+      # Start gjerne uten DNSSEC mens alt testes
+      FTLCONF_dns_dnssec: "false"
+
+      # Lytt på alle relevante interfaces
+      FTLCONF_dns_listeningMode: "all"
+
+    volumes:
+      - ./pihole/etc-pihole:/etc/pihole
+
+    networks:
+      - dnsnet
+
+  unbound:
+    image: mvance/unbound-rpi:1.22.0
+    container_name: unbound
+    hostname: unbound
+    restart: unless-stopped
+
+    volumes:
+      - ./unbound/forward-records.conf:/opt/unbound/etc/unbound/forward-records.conf:ro
+
+    networks:
+      - dnsnet
+
+networks:
+  dnsnet:
+    driver: bridge

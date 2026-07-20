@@ -1,0 +1,230 @@
+global:
+  scrape_interval: 60s
+  scrape_timeout: 10s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/rules.yml
+
+scrape_configs:
+  - job_name: blackbox
+    static_configs:
+      - targets:
+          - 127.0.0.1:9115
+
+  - job_name: dns-resolve-udp
+    scrape_interval: 2m
+    metrics_path: /probe
+    static_configs:
+      - targets: [10.0.0.10:53]
+        labels:
+          node: pihole-primary
+          family: ipv4
+          module: dns_external_udp_v4
+      - targets: [10.0.0.11:53]
+        labels:
+          node: pihole-secondary
+          family: ipv4
+          module: dns_external_udp_v4
+      - targets: ['[fd00:53::10]:53']
+        labels:
+          node: pihole-primary
+          family: ipv6
+          module: dns_external_udp_v6
+      - targets: ['[fd00:53::11]:53']
+        labels:
+          node: pihole-secondary
+          family: ipv6
+          module: dns_external_udp_v6
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: dns-resolve-tcp
+    scrape_interval: 5m
+    metrics_path: /probe
+    static_configs:
+      - targets: [10.0.0.10:53]
+        labels:
+          node: pihole-primary
+          family: ipv4
+          module: dns_external_tcp_v4
+      - targets: [10.0.0.11:53]
+        labels:
+          node: pihole-secondary
+          family: ipv4
+          module: dns_external_tcp_v4
+      - targets: ['[fd00:53::10]:53']
+        labels:
+          node: pihole-primary
+          family: ipv6
+          module: dns_external_tcp_v6
+      - targets: ['[fd00:53::11]:53']
+        labels:
+          node: pihole-secondary
+          family: ipv6
+          module: dns_external_tcp_v6
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: dns-block
+    scrape_interval: 5m
+    metrics_path: /probe
+    static_configs:
+      - targets: [10.0.0.10:53]
+        labels:
+          node: pihole-primary
+          family: ipv4
+          module: dns_block_udp_v4
+      - targets: [10.0.0.11:53]
+        labels:
+          node: pihole-secondary
+          family: ipv4
+          module: dns_block_udp_v4
+      - targets: ['[fd00:53::10]:53']
+        labels:
+          node: pihole-primary
+          family: ipv6
+          module: dns_block_udp_v6
+      - targets: ['[fd00:53::11]:53']
+        labels:
+          node: pihole-secondary
+          family: ipv6
+          module: dns_block_udp_v6
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: dns-dnssec-bogus
+    scrape_interval: 10m
+    metrics_path: /probe
+    static_configs:
+      - targets: [10.0.0.10:53]
+        labels:
+          node: pihole-primary
+          family: ipv4
+          module: dns_dnssec_bogus_udp_v4
+      - targets: [10.0.0.11:53]
+        labels:
+          node: pihole-secondary
+          family: ipv4
+          module: dns_dnssec_bogus_udp_v4
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: dns-vip-resolve-udp
+    scrape_interval: 1m
+    metrics_path: /probe
+    static_configs:
+      - targets: [10.0.0.53:53]
+        labels:
+          node: dns-ha-vip
+          family: ipv4
+          module: dns_external_udp_v4
+      - targets: ['[fd00:53::53]:53']
+        labels:
+          node: dns-ha-vip
+          family: ipv6
+          module: dns_external_udp_v6
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: dns-vip-resolve-tcp
+    scrape_interval: 5m
+    metrics_path: /probe
+    static_configs:
+      - targets: [10.0.0.53:53]
+        labels:
+          node: dns-ha-vip
+          family: ipv4
+          module: dns_external_tcp_v4
+      - targets: ['[fd00:53::53]:53']
+        labels:
+          node: dns-ha-vip
+          family: ipv6
+          module: dns_external_tcp_v6
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: dns-vip-block
+    scrape_interval: 5m
+    metrics_path: /probe
+    static_configs:
+      - targets: [10.0.0.53:53]
+        labels:
+          node: dns-ha-vip
+          family: ipv4
+          module: dns_block_udp_v4
+      - targets: ['[fd00:53::53]:53']
+        labels:
+          node: dns-ha-vip
+          family: ipv6
+          module: dns_block_udp_v6
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: dns-vip-dnssec-bogus
+    scrape_interval: 10m
+    metrics_path: /probe
+    static_configs:
+      - targets: [10.0.0.53:53]
+        labels:
+          node: dns-ha-vip
+          family: ipv4
+          module: dns_dnssec_bogus_udp_v4
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115

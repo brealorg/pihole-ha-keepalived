@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+/usr/bin/systemctl is-active --quiet docker
+
+for CONTAINER in pihole unbound
+do
+  STATUS="$(
+    /usr/bin/docker inspect \
+      --format '{{.State.Running}} {{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' \
+      "$CONTAINER" 2>/dev/null
+  )"
+
+  test "$STATUS" = 'true healthy'
+done
+
+test "$(/usr/bin/ss -H -lnt 'sport = :53' | /usr/bin/wc -l)" -ge 2
+test "$(/usr/bin/ss -H -lnu 'sport = :53' | /usr/bin/wc -l)" -ge 2
